@@ -5,7 +5,7 @@ const $ = (v, d = 2) => (v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(d).replac
 const K = (k) => D.keep[k], LD = (k) => D.landed[k];
 const PRO = D.probiotic_range.map((p) => Math.round(p * 100) + "¢");
 let applyTheme = async () => {};
-for (const p of [process.env.PPTX_APPLY_THEME, "/root/.claude/skills/synced/43b9b139-1795-4072-ac4d-f4e82151f939_14d15916-65bd-4bdf-8307-b61eabb56d70/pptx/scripts/apply_theme.js"]) {
+for (const p of [process.env.PPTX_APPLY_THEME]) {
   try { if (p) { applyTheme = require(p).applyTheme; break; } } catch (e) {}
 }
 
