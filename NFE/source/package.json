@@ -29,27 +29,52 @@
     "files": [
       "electron/**",
       "dist/**",
-      "package.json"
+      "package.json",
+      "build/DISCLAIMER.txt"
     ],
     "mac": {
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "category": "public.app-category.finance",
-      "icon": "dist/icons/icon-512.png"
+      "icon": "dist/icons/icon-512.png",
+      "identity": null
     },
     "win": {
       "target": [
-        "nsis"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "dist/icons/icon-512.png"
     },
     "linux": {
       "target": [
-        "AppImage"
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "category": "Office",
       "icon": "dist/icons/icon-512.png"
+    },
+    "artifactName": "NFE-6.0-${os}-${arch}.${ext}",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "build/DISCLAIMER.txt",
+      "shortcutName": "NFE 6.0"
     }
   },
   "repository": {

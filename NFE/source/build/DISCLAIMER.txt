@@ -1,0 +1,16 @@
+NFE 6.0 — FOR TEST AND RESEARCH PURPOSES ONLY
+
+The NFE 6.0 calculator implements the framework in Greg Benjamin's paper
+"Net Future Expectations (NFE) 6.0". It was built by Yobie Benjamin and
+Greg Benjamin and is provided for testing and research only.
+
+- It is NOT investment, credit, legal, tax or financial advice, and it is not
+  a valuation or a share-price forecast.
+- Its default peer anchors are research priors that have NOT been validated
+  on outcome data. Scores for real companies depend on judgements entered by
+  the user and may be wrong.
+- Do not use it as the basis for buying, selling, lending, or any other
+  financial decision.
+
+The software is provided "as is", without warranty of any kind, under the
+MIT License (see LICENSE). By installing it you acknowledge these terms.

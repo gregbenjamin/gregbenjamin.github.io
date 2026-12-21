@@ -1,0 +1,49 @@
+# Builds the NFE 6.0 desktop installers from NFE/source on Windows, macOS and Linux runners and
+# publishes them as the latest GitHub release, so the download links on /NFE/ always point at a current build.
+name: NFE desktop installers
+on:
+  push:
+    branches: [main]
+    paths: ['NFE/source/**', '.github/workflows/nfe-desktop.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: nfe-desktop, cancel-in-progress: true }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: NFE/source } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node scripts/build.mjs          # runs the full test suite first; any failure stops the build
+      - run: npx electron-builder --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfe-${{ matrix.os }}
+          path: |
+            NFE/source/release/NFE-6.0-*.exe
+            NFE/source/release/NFE-6.0-*.dmg
+            NFE/source/release/NFE-6.0-*.AppImage
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nfe-desktop-v6.0.0-build${{ github.run_number }}
+          name: NFE 6.0 desktop (build ${{ github.run_number }})
+          make_latest: 'true'
+          body: |
+            NFE 6.0 desktop installers. For test and research purposes only. Not investment, credit or financial advice.
+            The installers are not code-signed; see https://gregbenjamin.github.io/NFE/ for install steps.
+          files: out/*

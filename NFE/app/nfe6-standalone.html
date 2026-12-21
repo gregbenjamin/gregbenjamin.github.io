@@ -151,6 +151,10 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-size:13px;
 .credit{font:13px var(--sans);color:var(--ink-2)}
 #validateOut .sheet{max-width:760px;padding:16px 24px}
 .event{align-items:end}.wf{grid-template-columns:minmax(0,11rem) 1fr 3.4rem}
+
+.notice{background:#f3e3c2;color:#3d2a07;border-bottom:1px solid #d9b875;padding:8px 24px;font-size:13.5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .notice{background:#3a2e14;color:#f1dfb6;border-color:#6b5420}}
+@media (max-width:640px){.notice{padding:8px 14px}}
 </style>
 </head>
 <body>
@@ -168,6 +172,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-size:13px;
   </nav>
 </header>
 
+<div class="notice" role="note"><b>For test and research purposes only.</b> Not investment, credit or financial advice. Scores depend on unvalidated priors and on your own judgements.</div>
 <main id="main">
   <section id="tab-assess" class="tab active" role="tabpanel" aria-labelledby="t-assess">
     <div class="bar">
