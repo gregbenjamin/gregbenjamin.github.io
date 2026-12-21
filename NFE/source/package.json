@@ -77,7 +77,8 @@
       "allowToChangeInstallationDirectory": true,
       "license": "build/DISCLAIMER.txt",
       "shortcutName": "NFE 6.0"
-    }
+    },
+    "afterSign": "scripts/adhoc-sign.cjs"
   },
   "repository": {
     "type": "git",
