@@ -25,6 +25,7 @@ What would change the answer: licensing the strain to a partner with existing sh
 | File | What it is |
 |---|---|
 | `Probiotic_Candy_Pricing_Model.xlsx` | Excel pricing model and profit simulator, with slider controls, a Dashboard tab, carrier and pack scenarios, a P&L and cash needed to launch |
+| `Probiotic_Candy_Pricing_Model_GoogleSheets.xlsx` | The same model for Google Sheets (File → Import): type changes into the blue cells instead of dragging sliders |
 | `Probiotic_Category_Exploration.pptx` | 18-slide deck on where the probiotic plays best: checkout, the oral-care aisle, online and dental offices |
 | `pricing-model/` | Source code that rebuilds both files from one assumptions file and checks every number |
 
