@@ -5,3 +5,4 @@ site/
 paper/build/
 *.log
 .DS_Store
+nfe6-source.zip
