@@ -44,7 +44,9 @@
       ],
       "category": "public.app-category.finance",
       "icon": "dist/icons/icon-512.png",
-      "identity": null
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "win": {
       "target": [
