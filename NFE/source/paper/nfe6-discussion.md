@@ -3,10 +3,10 @@ title: "Net Future Expectations"
 subtitle: "Discussion Document"
 author:
   - "Greg Benjamin, B.A. Economics, San José State University"
-date: "December 2026"
+date: "First version June 2024. This edition December 2026."
 ---
 
-*This document explains, without equations, the ideas in the research paper* Net Future Expectations (NFE) 6.0 *(Benjamin, 2026). Every number here comes from the same software that produced the paper. It is written for discussion. It is not investment, credit or financial advice, and NFE is for test and research purposes only.*
+*This document explains, without equations, the ideas in the research paper* Net Future Expectations (NFE) 6.0 *(Benjamin, 2026), which updates the framework first written in June 2024. Every number here comes from the same software that produced the paper. It is written for discussion. It is not investment, credit or financial advice, and NFE is for test and research purposes only.*
 
 # 1. The question
 
