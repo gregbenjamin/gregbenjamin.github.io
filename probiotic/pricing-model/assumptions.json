@@ -1,0 +1,923 @@
+{
+ "_note": "Single source of truth for the workbook and the deck. Edit here, then run: python3 build.py",
+ "year": 2027,
+ "route": 0,
+ "basis": "year1",
+ "focus_sku": 0,
+ "elasticity": 0.0,
+ "vel_mult": 1.0,
+ "tax": 0.25,
+ "interest_mo": 250,
+ "skus": [
+  {
+   "id": "D",
+   "name": "Daily pack",
+   "days": 1,
+   "price": 0.99,
+   "ref_price": 0.99,
+   "display": 1,
+   "carton": 0.0,
+   "bottle": 0.0,
+   "qa": 0.005,
+   "inbound": 0.01,
+   "pack": 2,
+   "pouch": 0.0
+  },
+  {
+   "id": "W",
+   "name": "2-week pack",
+   "days": 14,
+   "price": 10.99,
+   "ref_price": 10.99,
+   "display": 0,
+   "carton": 0.2,
+   "bottle": 0.35,
+   "qa": 0.02,
+   "inbound": 0.03,
+   "pack": 1,
+   "pouch": 0.12
+  },
+  {
+   "id": "M",
+   "name": "30-day pack",
+   "days": 30,
+   "price": 19.99,
+   "ref_price": 19.99,
+   "display": 0,
+   "carton": 0.3,
+   "bottle": 0.45,
+   "qa": 0.05,
+   "inbound": 0.05,
+   "pack": 2,
+   "pouch": 0.15
+  }
+ ],
+ "piece": {
+  "sweet_kg": 5.0,
+  "weight_g": 3.0,
+  "flavor_pc": 0.00084,
+  "plant_yield": 0.96,
+  "conv_pc": 0.02441,
+  "maker_margin": 0.2,
+  "probiotic_pc": 0.05,
+  "vitc_mg": 0.0,
+  "vitc_kg": 10.0,
+  "wrap_pc": 0.03275,
+  "seal_pc": 0.0147
+ },
+ "display": {
+  "cost": 0.7204,
+  "packs": 12
+ },
+ "channels": [
+  {
+   "name": "Grocery",
+   "rm": 0.4,
+   "dm": 0.25,
+   "trade": 0.1,
+   "returns": 0.02,
+   "freight": 0.045,
+   "other": 0.0,
+   "broker": 0.05,
+   "rep": 0.015,
+   "slot": 50,
+   "freefill": 6,
+   "onetime": 0
+  },
+  {
+   "name": "Convenience",
+   "rm": 0.5,
+   "dm": 0.25,
+   "trade": 0.1,
+   "returns": 0.02,
+   "freight": 0.045,
+   "other": 0.0,
+   "broker": 0.06,
+   "rep": 0.02,
+   "slot": 0,
+   "freefill": 0,
+   "onetime": 250
+  },
+  {
+   "name": "Gas / travel center",
+   "rm": 0.5,
+   "dm": 0.25,
+   "trade": 0.1,
+   "returns": 0.02,
+   "freight": 0.055,
+   "other": 0.0,
+   "broker": 0.06,
+   "rep": 0.02,
+   "slot": 35,
+   "freefill": 0,
+   "onetime": 0
+  },
+  {
+   "name": "Big box",
+   "rm": 0.45,
+   "dm": 0.0,
+   "trade": 0.1,
+   "returns": 0.02,
+   "freight": 0.075,
+   "other": 0.0,
+   "broker": 0.0,
+   "rep": 0.015,
+   "slot": 50,
+   "freefill": 0,
+   "onetime": 0
+  },
+  {
+   "name": "Drugstore checkout",
+   "rm": 0.45,
+   "dm": 0.22,
+   "trade": 0.1,
+   "returns": 0.02,
+   "freight": 0.05,
+   "other": 0.0,
+   "broker": 0.05,
+   "rep": 0.0,
+   "slot": 50,
+   "freefill": 0,
+   "onetime": 0
+  },
+  {
+   "name": "Coffee shop",
+   "rm": 0.4,
+   "dm": 0.0,
+   "trade": 0.05,
+   "returns": 0.02,
+   "freight": 0.09,
+   "other": 0.0,
+   "broker": 0.0,
+   "rep": 0.02,
+   "slot": 0,
+   "freefill": 0,
+   "onetime": 300
+  },
+  {
+   "name": "Oral-care aisle (new)",
+   "rm": 0.4,
+   "dm": 0.0,
+   "trade": 0.15,
+   "returns": 0.03,
+   "freight": 0.25,
+   "other": 0.0,
+   "broker": 0.05,
+   "rep": 0.01,
+   "slot": 100,
+   "freefill": 2,
+   "onetime": 0
+  },
+  {
+   "name": "Online / Amazon (new)",
+   "rm": 0.15,
+   "dm": 0.0,
+   "trade": 0.05,
+   "returns": 0.03,
+   "freight": 3.75,
+   "other": 6.0,
+   "broker": 0.0,
+   "rep": 0.0,
+   "slot": 0,
+   "freefill": 0,
+   "onetime": 2000
+  },
+  {
+   "name": "Dental offices (new)",
+   "rm": 0.5,
+   "dm": 0.2,
+   "trade": 0.0,
+   "returns": 0.02,
+   "freight": 0.5,
+   "other": 0.0,
+   "broker": 0.0,
+   "rep": 0.05,
+   "slot": 0,
+   "freefill": 1,
+   "onetime": 0
+  }
+ ],
+ "routes": [
+  {
+   "name": "Checkout impulse (daily packs)",
+   "plan": [
+    {
+     "stores": 100,
+     "start": 1,
+     "vel": [
+      16,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 80,
+     "start": 4,
+     "vel": [
+      8,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 45,
+     "start": 4,
+     "vel": [
+      9,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 120,
+     "start": 7,
+     "vel": [
+      11,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 35,
+     "start": 3,
+     "vel": [
+      8,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Oral-care aisle",
+   "plan": [
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 500,
+     "start": 4,
+     "vel": [
+      0,
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Online / Amazon",
+   "plan": [
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 1,
+     "start": 2,
+     "vel": [
+      0,
+      80,
+      200
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hybrid: checkout trial + aisle + online",
+   "plan": [
+    {
+     "stores": 100,
+     "start": 1,
+     "vel": [
+      10,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 80,
+     "start": 4,
+     "vel": [
+      8,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 0,
+     "start": 1,
+     "vel": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "stores": 300,
+     "start": 4,
+     "vel": [
+      0,
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "stores": 1,
+     "start": 2,
+     "vel": [
+      0,
+      50,
+      120
+     ]
+    },
+    {
+     "stores": 150,
+     "start": 3,
+     "vel": [
+      0,
+      0,
+      0.5
+     ]
+    }
+   ]
+  }
+ ],
+ "competitors": [
+  {
+   "lane": 0,
+   "name": "Tic Tac Freshmint 100",
+   "price": 2.99,
+   "pieces": 100,
+   "seller": "Target",
+   "url": "https://www.target.com/p/-/A-92071059"
+  },
+  {
+   "lane": 0,
+   "name": "Mentos CleanBreath 30",
+   "price": 1.59,
+   "pieces": 30,
+   "seller": "Fred Meyer",
+   "url": "https://www.fredmeyer.com/p/mentos-clean-breath-peppermint-hard-mints/0007339002668"
+  },
+  {
+   "lane": 0,
+   "name": "Life Savers 5 Flavors bag",
+   "price": 3.29,
+   "pieces": 48,
+   "seller": "Kroger",
+   "url": "https://www.kroger.com/p/life-savers-5-flavors-hard-candy-individually-wrapped-bag/0001900008501"
+  },
+  {
+   "lane": 0,
+   "name": "HALLS Mentho-Lyptus 30 bag",
+   "price": 2.48,
+   "pieces": 30,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/10293989"
+  },
+  {
+   "lane": 0,
+   "name": "Fisherman's Friend 38",
+   "price": 3.89,
+   "pieces": 38,
+   "seller": "Target",
+   "url": "https://www.target.com/p/-/A-94712942"
+  },
+  {
+   "lane": 0,
+   "name": "Breath Savers roll 12",
+   "price": 1.49,
+   "pieces": 12,
+   "seller": "Jerry's Foods",
+   "url": "https://www.jerrysfoods.com/store/jerrys-food/products/327358-breath-savers-mints-in-wintergreen-flavor-12-ct"
+  },
+  {
+   "lane": 0,
+   "name": "Extra Spearmint 15",
+   "price": 1.99,
+   "pieces": 15,
+   "seller": "Target",
+   "url": "https://www.target.com/p/-/A-13307857"
+  },
+  {
+   "lane": 0,
+   "name": "HALLS 9-drop stick",
+   "price": 2.49,
+   "pieces": 9,
+   "seller": "Foodland",
+   "url": "https://shop.foodland.com/product/halls-cough-drops-mentholyptus-312546629707"
+  },
+  {
+   "lane": 1,
+   "name": "TheraBreath Dry Mouth 100",
+   "price": 8.99,
+   "pieces": 100,
+   "seller": "Target",
+   "url": "https://www.target.com/p/-/A-14424044"
+  },
+  {
+   "lane": 1,
+   "name": "Spry xylitol mints 45 (case of 6)",
+   "price": 30.99,
+   "pieces": 270,
+   "seller": "Target",
+   "url": "https://www.target.com/bp/spry"
+  },
+  {
+   "lane": 1,
+   "name": "ACT Soothing Mint 36",
+   "price": 6.79,
+   "pieces": 36,
+   "seller": "Target",
+   "url": "https://www.target.com/p/-/A-83361998"
+  },
+  {
+   "lane": 2,
+   "name": "Swanson Oral Probiotic 30",
+   "price": 14.49,
+   "pieces": 30,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/OraTicx-Teeth-Gums-Dental-Probiotic-Naturally-Supports-Oral-Health-Immunity-Probiotics-Supplement-8-Billion-CFU-Grape-Flavor-30-Lozenges-1-PK/2504152140"
+  },
+  {
+   "lane": 2,
+   "name": "Life Extension Oral Health 30",
+   "price": 15.75,
+   "pieces": 30,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/seort/996569012"
+  },
+  {
+   "lane": 2,
+   "name": "NatureWise Oral Probiotics 50",
+   "price": 29.99,
+   "pieces": 50,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/OraTicx-Teeth-Gums-Dental-Probiotic-Naturally-Supports-Oral-Health-Immunity-Probiotics-Supplement-8-Billion-CFU-Grape-Flavor-30-Lozenges-1-PK/2504152140"
+  },
+  {
+   "lane": 2,
+   "name": "BioGaia Prodentis 30",
+   "price": 19.99,
+   "pieces": 30,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/seort/175541687"
+  },
+  {
+   "lane": 2,
+   "name": "ProBiora dental mints 30",
+   "price": 22.95,
+   "pieces": 30,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/seort/175541687"
+  },
+  {
+   "lane": 2,
+   "name": "ProDentim 30 (direct online)",
+   "price": 69.0,
+   "pieces": 30,
+   "seller": "Brand site, as reported",
+   "url": "https://shop.turo.com/blogs/news/prodentim-buyer-8217-s-guide-essential-checks-before-ordering"
+  },
+  {
+   "lane": 3,
+   "name": "Emergen-C 2 packets",
+   "price": 3.16,
+   "pieces": 2,
+   "seller": "Walmart",
+   "url": "https://www.walmart.com/ip/seort/3365333605"
+  },
+  {
+   "lane": 3,
+   "name": "5-hour ENERGY single shot",
+   "price": 3.29,
+   "pieces": 1,
+   "seller": "Target",
+   "url": "https://www.target.com/p//-/A-95094533"
+  }
+ ],
+ "lanes": [
+  "Breath mints & candy",
+  "Oral-care lozenges & xylitol",
+  "Oral probiotics",
+  "Functional checkout (per serving)"
+ ],
+ "medium": 0,
+ "dose_per_day": 1,
+ "media": [
+  {
+   "name": "Hard candy, sugar-free (coated after cooking)",
+   "base_pc": null,
+   "process_pc": 0.015,
+   "good_yield": 0.95,
+   "minutes": "5-8",
+   "note": "Cooked isomalt candy; probiotic + a little sugar dusted on after it cools. Surface coat pulls in moisture once opened. Few contract makers do the coating step.",
+   "scores": {
+    "time": 4,
+    "heat": 4,
+    "moisture": 2,
+    "release": 3,
+    "familiar_checkout": 5,
+    "fits_aisle": 3,
+    "makers": 2
+   },
+   "card": [
+    "5-8 minutes",
+    "None if coated after cooling",
+    "High: coat sits on the surface",
+    "Front-loaded: coat dissolves first",
+    "Very familiar at checkout",
+    "Looks like candy, not a supplement",
+    "Few makers do the cool-coat step"
+   ],
+   "best_for": "Checkout trial: the format shoppers already buy on impulse"
+  },
+  {
+   "name": "Pressed lozenge, xylitol (no heat)",
+   "base_pc": 0.025,
+   "process_pc": 0.0,
+   "good_yield": 0.98,
+   "minutes": "about 5",
+   "note": "Freeze-dried probiotic blended into a dry xylitol mix and tableted, like BLIS K12 lozenges. Even release as it dissolves. Base cost is an estimate: get a quote.",
+   "scores": {
+    "time": 3,
+    "heat": 5,
+    "moisture": 3,
+    "release": 5,
+    "familiar_checkout": 3,
+    "fits_aisle": 5,
+    "makers": 5
+   },
+   "card": [
+    "About 5 minutes",
+    "None: cold compression",
+    "Medium: needs seal or desiccant",
+    "Even: probiotic spread through the tablet",
+    "Less familiar at checkout",
+    "Matches BioGaia / BLIS in the aisle",
+    "Many supplement tablet makers"
+   ],
+   "best_for": "Oral-care aisle and subscription: lowest cost, even release, looks like BioGaia / BLIS"
+  },
+  {
+   "name": "Compressed gum (no heat)",
+   "base_pc": 0.04,
+   "process_pc": 0.0,
+   "good_yield": 0.97,
+   "minutes": "10-20 (chewed)",
+   "note": "Gum-base powder, xylitol and the probiotic tableted cold. Longest time in the mouth; most probiotic is released in the first minutes of chewing. Base cost is an estimate: get a quote.",
+   "scores": {
+    "time": 5,
+    "heat": 5,
+    "moisture": 3,
+    "release": 4,
+    "familiar_checkout": 4,
+    "fits_aisle": 3,
+    "makers": 3
+   },
+   "card": [
+    "10-20 minutes",
+    "None: cold compression",
+    "Medium: needs seal or desiccant",
+    "Released in the first minutes of chewing",
+    "Familiar (gum aisle, checkout)",
+    "Fits the gum set more than oral care",
+    "Specialist compressed-gum makers"
+   ],
+   "best_for": "Longest time in the mouth: gum set and checkout"
+  }
+ ],
+ "scenario_probiotic": [
+  0.03,
+  0.05,
+  0.07
+ ],
+ "home_channel": {
+  "0": 0,
+  "1": 6,
+  "2": 6
+ },
+ "staff": [
+  {
+   "role": "Co-founder & CEO",
+   "count": 1,
+   "salary": 150000
+  },
+  {
+   "role": "Co-founder & President / COO",
+   "count": 1,
+   "salary": 150000
+  },
+  {
+   "role": "Marketing manager",
+   "count": 1,
+   "salary": 120000
+  },
+  {
+   "role": "Sales manager (key accounts)",
+   "count": 1,
+   "salary": 115000
+  },
+  {
+   "role": "Supply chain & operations manager",
+   "count": 1,
+   "salary": 118000
+  }
+ ],
+ "labor": {
+  "payroll_tax": 0.079,
+  "workers_comp": 0.003,
+  "retirement": 0.03,
+  "benefits_mo": 850
+ },
+ "overhead": [
+  {
+   "name": "Office: coworking, 5 desks (San Francisco)",
+   "monthly": 2500
+  },
+  {
+   "name": "Insurance: general and product liability",
+   "monthly": 500
+  },
+  {
+   "name": "Insurance: directors and officers, cyber",
+   "monthly": 350
+  },
+  {
+   "name": "Software and IT (ERP, accounting, CRM)",
+   "monthly": 800
+  },
+  {
+   "name": "Payroll, HR and benefits administration",
+   "monthly": 300
+  },
+  {
+   "name": "Accounting, bookkeeping and tax",
+   "monthly": 1500
+  },
+  {
+   "name": "Legal (contracts, trademarks, labels)",
+   "monthly": 1500
+  },
+  {
+   "name": "Travel (sales calls, trade shows)",
+   "monthly": 2500
+  },
+  {
+   "name": "Brand marketing and research (program spend)",
+   "monthly": 3000
+  },
+  {
+   "name": "Licenses, permits, San Francisco registration",
+   "monthly": 100
+  },
+  {
+   "name": "Phones, samples shipping, supplies",
+   "monthly": 500
+  },
+  {
+   "name": "Depreciation and amortization",
+   "monthly": 200
+  },
+  {
+   "name": "In-store sampling and demos",
+   "monthly": 0
+  }
+ ],
+ "wc": {
+  "inv_days": 90,
+  "ar_days": 45,
+  "ap_days": 30,
+  "rate": 0.12,
+  "cushion_months": 3
+ },
+ "prelaunch": [
+  {
+   "name": "Carrier trials and shelf-life testing",
+   "cost": 22500
+  },
+  {
+   "name": "Package design, print plates, bottle and seal tooling",
+   "cost": 17500
+  },
+  {
+   "name": "Pilot production run",
+   "cost": 10000
+  },
+  {
+   "name": "Legal and labeling set-up",
+   "cost": 10000
+  },
+  {
+   "name": "Recruiting the team",
+   "cost": 15000
+  },
+  {
+   "name": "Barcodes, buyer samples, first trade show",
+   "cost": 15000
+  }
+ ],
+ "fresh_plain_days": 14,
+ "fresh_airtight_days": 30
+}
