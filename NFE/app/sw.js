@@ -1,5 +1,5 @@
 // Offline cache for the NFE 6.0 web app. CACHE is replaced with a content hash at build time.
-const CACHE = 'nfe6-32b0e1b433';
+const CACHE = 'nfe6-bf9cfa989d';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
