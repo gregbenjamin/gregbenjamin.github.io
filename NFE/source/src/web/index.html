@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFE 6.0 calculator</title>
+<meta name="description" content="Net Future Expectations 6.0: stage-adaptive, uncertainty-aware company assessment, built on Greg Benjamin's NFE 6.0 paper.">
+<meta name="theme-color" content="#1b2a2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="title">
+    <span class="wordmark">NFE <em>6.0</em></span>
+    <span class="tagline">Net Future Expectations. Built on <a href="https://gregbenjamin.github.io/NFE/paper/NFE_6.0_Greg_Benjamin.pdf" target="_blank" rel="noopener">Greg Benjamin's NFE 6.0 paper</a>.</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="t-assess" data-tab="assess" aria-selected="true">Assess a company</button>
+    <button role="tab" id="t-public" data-tab="public" aria-selected="false">Listed-company view</button>
+    <button role="tab" id="t-validate" data-tab="validate" aria-selected="false">Test on your data</button>
+    <button role="tab" id="t-method" data-tab="method" aria-selected="false">How it works</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="tab-assess" class="tab active" role="tabpanel" aria-labelledby="t-assess">
+    <div class="bar">
+      <label class="pick">Start from <select id="caseSelect"></select></label>
+      <label class="pick">Industry profile <select id="profileSelect"></select></label>
+      <span class="spacer"></span>
+      <button id="resetBtn" class="quiet">Clear</button>
+      <button id="exportBtn" class="quiet">Save file</button>
+      <label class="quiet filebtn" tabindex="0">Open file<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <div class="desk">
+      <form class="sheet" id="sheet" onsubmit="return false" aria-label="Company inputs">
+        <nav class="steps" aria-label="Input sections">
+          <a href="#s-company">1 Company</a><a href="#s-metrics">2 Metrics</a><a href="#s-risk">3 Excess risks</a><a href="#s-market">4 Market</a>
+        </nav>
+        <fieldset id="s-company"><legend>1 Company and stage</legend>
+          <p class="help">Maturity sets how the five components are weighted. Every input stops counting once it reaches its mature level.</p>
+          <div class="fields" id="stageInputs"></div>
+        </fieldset>
+        <fieldset id="s-metrics"><legend>2 Metrics and ratings</legend>
+          <p class="help">Leave anything you don't know blank. Missing data pulls a component toward a typical peer instead of guessing. Mark where each number came from: <b>A</b> audited, <b>R</b> reported, <b>E</b> estimated. Estimated inputs widen the range.</p>
+          <div id="metricGroups"></div>
+        </fieldset>
+        <fieldset id="s-risk"><legend>3 Excess risks</legend>
+          <p class="help">Score only risk <em>beyond</em> what a typical peer at this stage carries: 0 means typical, 1 means it would end the business.</p>
+          <div id="riskInputs"></div>
+        </fieldset>
+        <fieldset id="s-market"><legend>4 Market conditions</legend>
+          <p class="help">0.5 is neutral and changes nothing. Leave these at 0.5 unless you have a view on the cycle.</p>
+          <div class="fields" id="marketInputs"></div>
+        </fieldset>
+      </form>
+      <aside class="verdict" id="results" aria-live="polite" aria-label="Result"></aside>
+    </div>
+  </section>
+
+  <section id="tab-public" class="tab" role="tabpanel" aria-labelledby="t-public">
+    <div class="intro">
+      <h2>Quality, controversies and price, side by side</h2>
+      <p>The company and its fundamentals come from the <b>Assess</b> view. Here you add dated controversies and what the market price implies. The three answers are kept separate on purpose: a strong business can still be a demanding purchase.</p>
+    </div>
+    <div id="publicHead"></div>
+    <div class="desk">
+      <div class="sheet">
+        <fieldset><legend>Controversies</legend>
+          <p class="help">One row per dated event. Hazard = how credible the facts are × how likely it ends badly × how much value is lost if it does × how much of the business it touches.</p>
+          <div id="eventList"></div>
+          <button id="addEvent" class="quiet">Add a controversy</button>
+        </fieldset>
+        <fieldset><legend>What the price implies</legend>
+          <p class="help">Figures in billions. The enterprise value is market capitalisation plus debt minus cash and investments.</p>
+          <div class="fields" id="valInputs"></div>
+          <div id="scenInputs"></div>
+        </fieldset>
+      </div>
+      <aside class="verdict" id="publicResults" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="tab-validate" class="tab" role="tabpanel" aria-labelledby="t-validate">
+    <div class="intro">
+      <h2>Check NFE against outcomes you already know</h2>
+      <p>Upload a CSV with one column of NFE scores and one column of outcomes, where 1 means the bad thing happened (default, write-off, down round) and 0 means it didn't. The file never leaves this device. Without a separate hold-out file, results are in-sample and flattering.</p>
+    </div>
+    <div class="bar">
+      <label class="quiet filebtn" tabindex="0">Choose CSV<input type="file" id="csvFile" accept=".csv,text/csv" hidden></label>
+      <label class="pick">Score column <select id="scoreCol"></select></label>
+      <label class="pick">Outcome column <select id="outcomeCol"></select></label>
+      <button id="runValidate">Run the test</button>
+      <button id="demoValidate" class="quiet">Try simulated data</button>
+    </div>
+    <div id="validateOut"></div>
+  </section>
+
+  <section id="tab-method" class="tab" role="tabpanel" aria-labelledby="t-method">
+    <article class="essay">
+      <h2>How the score is built</h2>
+      <p>NFE is the scoring model specified in Greg Benjamin's paper <a href="https://gregbenjamin.github.io/NFE/paper/NFE_6.0_Greg_Benjamin.pdf" target="_blank" rel="noopener"><i>Net Future Expectations (NFE) 6.0</i></a>. This calculator runs the same tested code that produced the paper's tables.</p>
+      <h3>Stage</h3><p>Revenue, age, funding, headcount and product maturity give a stage score from 0 to 100.</p>
+      <h3>Weights</h3><p>Five components are weighted by smooth functions of the stage. Start-ups are judged mostly on innovation; mature firms mostly on operations and finance.</p>
+      <h3>Metrics</h3><p>Each metric is compared with a typical peer on an S-curve that gives 0.5 at the peer median. Within a component, metrics combine as a power mean, so one very weak metric costs more than a simple average would allow. Missing data pulls the component toward 50.</p>
+      <h3>Risk</h3><p>Risks count only beyond what a typical peer carries. Small risks take small, roughly additive bites. Governance and integrity carry full weight, and any risk certain to end the business sets the score to zero.</p>
+      <h3>Market</h3><p>A neutral market changes nothing. Otherwise the score shifts on a log-odds scale, so it can never leave the range 0 to 100.</p>
+      <h3>Uncertainty and explanation</h3><p>The range comes from 1,000 seeded simulations, with each input's error sized by its source. The waterfall shows exactly how each component, the risks and the market move the score away from 50.</p>
+      <h3>Listed companies</h3><p>Controversies raise the risk of the dimension they touch, scaled by how solid the evidence is. Separately, a reverse discounted-cash-flow calculation finds the growth the share price already assumes.</p>
+      <h3>Reading the score</h3>
+      <table class="grid"><tr><th>Score</th><th>Band</th></tr><tr><td>75 and above</td><td>Exceptional</td></tr><tr><td>60 to 75</td><td>Strong</td></tr><tr><td>50 to 60</td><td>Sound</td></tr><tr><td>40 to 50</td><td>Watch</td></tr><tr><td>25 to 40</td><td>Weak</td></tr><tr><td>Below 25</td><td>High risk</td></tr></table>
+      <p class="caveat">The default peer anchors are the paper's priors and have not yet been validated on outcome data. NFE is decision support. It is not a valuation, a share-price forecast or investment advice.</p>
+      <p class="credit">Paper by Greg Benjamin, B.A. Economics, San José State University. Financial modelling tool by Yobie Benjamin and Greg Benjamin.</p>
+    </article>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

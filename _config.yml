@@ -1,0 +1,3 @@
+# Serve everything as-is except the paper's Markdown source, whose {{placeholders}} are not Liquid templates.
+exclude:
+  - NFE/source/paper/nfe6.md
