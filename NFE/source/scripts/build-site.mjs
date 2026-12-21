@@ -10,8 +10,9 @@ mkdirSync(join(site, 'paper'), { recursive: true });
 cpSync(join(root, 'dist'), join(site, 'app'), { recursive: true });
 const V = JSON.parse(readFileSync(join(root, 'paper/generated/values.json'), 'utf8'));
 const pdf = 'NFE_6.0_Greg_Benjamin.pdf', docx = 'NFE_6.0_Greg_Benjamin.docx';
+const dpdf = 'NFE_6.0_Discussion_Document_Greg_Benjamin.pdf', ddocx = 'NFE_6.0_Discussion_Document_Greg_Benjamin.docx';
 const havePaper = !process.argv.includes('--no-paper') && existsSync(join(root, 'paper/build', pdf));
-if (havePaper) for (const f of [pdf, docx]) cpSync(join(root, 'paper/build', f), join(site, 'paper', f));
+if (havePaper) for (const f of [pdf, docx, dpdf, ddocx].filter((x) => existsSync(join(root, 'paper/build', x)))) cpSync(join(root, 'paper/build', f), join(site, 'paper', f));
 if (existsSync(join(root, 'nfe6-source.zip'))) cpSync(join(root, 'nfe6-source.zip'), join(site, 'nfe6-source.zip'));
 writeFileSync(join(site, 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +52,8 @@ code{font-size:12px}
 </div>
 <div class="cards">
   <div class="card"><h2>Calculator</h2><p>Implements the paper's model exactly. Runs in any browser, installs on phones and tablets, and works offline. Nothing leaves your device.</p><a class="btn" href="app/">Open the calculator</a><a href="app/nfe6-standalone.html" download>Single-file version</a></div>
-  ${havePaper ? `<div class="card"><h2>Paper</h2><p>Greg Benjamin, B.A. Economics, San José State University. Version 6.0, December 2026.</p><a class="btn" href="paper/${pdf}">PDF</a><a class="btn" href="paper/${docx}">Word</a></div>` : ''}
+  ${havePaper ? `<div class="card"><h2>Paper</h2><p>Greg Benjamin, B.A. Economics, San José State University. Version 6.0, December 2026.</p><a class="btn" href="paper/${pdf}">PDF</a><a class="btn" href="paper/${docx}">Word</a></div>
+  <div class="card"><h2>Discussion Document</h2><p>The same ideas without equations: what NFE measures, how to read a score, and five companies through its lens. By Greg Benjamin.</p><a class="btn" href="paper/${dpdf}">PDF</a><a class="btn" href="paper/${ddocx}">Word</a></div>` : ''}
   <div class="card"><h2>Desktop app</h2><p>The same calculator as an installable app for Windows, macOS and Linux. Works offline.</p>
     <a class="btn" href="https://github.com/gregbenjamin/gregbenjamin.github.io/releases/latest/download/NFE-6.0-win-x64.exe">Windows</a><a class="btn" href="https://github.com/gregbenjamin/gregbenjamin.github.io/releases/latest/download/NFE-6.0-mac-arm64.dmg">Mac (Apple silicon)</a><a class="btn" href="https://github.com/gregbenjamin/gregbenjamin.github.io/releases/latest/download/NFE-6.0-mac-x64.dmg">Mac (Intel)</a><a class="btn" href="https://github.com/gregbenjamin/gregbenjamin.github.io/releases/latest/download/NFE-6.0-linux-x86_64.AppImage">Linux</a>
     <p style="margin-top:10px">${existsSync(join(site, 'nfe6-source.zip')) ? '<a href="nfe6-source.zip">Download source</a> or ' : ''}<a href="https://github.com/gregbenjamin/gregbenjamin.github.io/tree/main/NFE/source">browse it on GitHub</a>.</p></div>

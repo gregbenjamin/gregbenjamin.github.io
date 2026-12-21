@@ -11,7 +11,11 @@ const gen = join(P, 'generated');
 const build = join(P, 'build');
 mkdirSync(build, { recursive: true });
 const V = JSON.parse(readFileSync(join(gen, 'values.json'), 'utf8'));
-let md = readFileSync(join(P, 'nfe6.md'), 'utf8');
+const DOCS = [['nfe6.md', 'NFE_6.0_Greg_Benjamin'], ['nfe6-discussion.md', 'NFE_6.0_Discussion_Document_Greg_Benjamin']];
+for (const [src, name] of DOCS) render(src, name);
+
+function render(src, name) {
+let md = readFileSync(join(P, src), 'utf8');
 const missing = new Set();
 md = md.replace(/\{\{table:([\w-]+)\}\}/g, (_, k) => {
   const f = join(gen, `table_${k}.md`);
@@ -22,12 +26,12 @@ md = md.replace(/\{\{([\w.-]+)\}\}/g, (_, k) => (k in V ? V[k] : (missing.add(k)
 // Escape currency dollar signs so pandoc does not read them as TeX math delimiters.
 md = md.replace(/\$(?=\d[\d.,]*(?:\s*(?:million|billion|trillion)|[kMBT]\b|\s+(?:of|for|per|against|in|to|and|or)\b|[,;)]|\s+[a-z]|\.\s|\s*$))/gm, '\\$').replace(/\(\$k\)/g, '(\\$k)');
 if (missing.size) { console.error('Unresolved placeholders:', [...missing].join(', ')); process.exit(1); }
-const out = join(build, 'nfe6.resolved.md');
+const out = join(build, src.replace('.md', '.resolved.md'));
 writeFileSync(out, md);
-const args = (fmt) => [out, '--from', 'markdown+tex_math_dollars+pipe_tables+implicit_figures', '--resource-path', P, '--standalone'];
-const name = 'NFE_6.0_Greg_Benjamin';
+const args = (fmt) => [out, '--from', 'markdown+tex_math_dollars+pipe_tables+implicit_figures+autolink_bare_uris', '--resource-path', P, '--standalone'];
 execFileSync('pandoc', [...args(), '--reference-doc', join(P, 'reference.docx'), '-o', join(build, `${name}.docx`)], { stdio: 'inherit' });
 execFileSync('pandoc', [...args(), '--pdf-engine', 'xelatex', '--include-in-header', join(P, 'header.tex'),
   '-V', 'geometry:margin=1in', '-V', 'fontsize=11pt', '-V', 'mainfont=TeX Gyre Termes', '-V', 'linestretch=1.15',
   '-V', 'colorlinks=true', '-V', 'linkcolor=black', '-V', 'urlcolor=blue!50!black', '-o', join(build, `${name}.pdf`)], { stdio: 'inherit' });
 console.log(`render-paper: ${name}.docx and ${name}.pdf in paper/build/`);
+}
