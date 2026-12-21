@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFE 6.0 calculator</title>
+<meta name="description" content="Net Future Expectations 6.0: stage-adaptive, uncertainty-aware company assessment.">
+<meta name="theme-color" content="#14202b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">NFE</span><span class="ver">6.0</span><span class="sub">Net Future Expectations</span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="assess" aria-selected="true">Assess</button>
+    <button role="tab" data-tab="public">Public company</button>
+    <button role="tab" data-tab="validate">Validate</button>
+    <button role="tab" data-tab="method">Method</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-assess" class="tab active">
+    <div class="toolbar">
+      <label>Example <select id="caseSelect"></select></label>
+      <label>Profile <select id="profileSelect"></select></label>
+      <button id="resetBtn" class="ghost">Blank</button>
+      <button id="exportBtn" class="ghost">Export JSON</button>
+      <label class="ghost filebtn">Import JSON<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <div class="layout">
+      <div class="inputs">
+        <details open><summary>Stage</summary><div id="stageInputs" class="grid"></div></details>
+        <div id="metricGroups"></div>
+        <details><summary>Risk severities <span class="hint">(excess over a typical peer; 0 = typical, 1 = existential)</span></summary><div id="riskInputs"></div></details>
+        <details><summary>Market conditions <span class="hint">(0.5 = neutral)</span></summary><div id="marketInputs" class="grid"></div></details>
+      </div>
+      <aside class="results" id="results" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="tab-public" class="tab">
+    <p class="lede">For listed companies NFE reports three numbers side by side: quality before the controversy overlay, quality after it, and what the share price already assumes. Edit the inputs on <b>Assess</b>; edit events and valuation here.</p>
+    <div class="layout">
+      <div class="inputs">
+        <details open><summary>Controversy events</summary>
+          <div id="eventList"></div>
+          <button id="addEvent" class="ghost">Add event</button>
+        </details>
+        <details open><summary>Valuation inputs (USD bn)</summary><div id="valInputs" class="grid"></div>
+          <div id="scenInputs"></div></details>
+      </div>
+      <aside class="results" id="publicResults" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="tab-validate" class="tab">
+    <p class="lede">Upload a CSV with a column of NFE scores and a column of outcomes (1 = adverse event, 0 = none). Everything is computed on this device. With no hold-out file, results are in-sample.</p>
+    <div class="toolbar">
+      <label class="ghost filebtn">Choose CSV<input type="file" id="csvFile" accept=".csv,text/csv" hidden></label>
+      <label>Score column <select id="scoreCol"></select></label>
+      <label>Outcome column <select id="outcomeCol"></select></label>
+      <button id="runValidate">Run</button>
+      <button id="demoValidate" class="ghost">Use simulated demo data</button>
+    </div>
+    <div id="validateOut"></div>
+  </section>
+
+  <section id="tab-method" class="tab prose">
+    <h2>How the score is computed</h2>
+    <p><b>1. Stage.</b> Revenue, age, funding, headcount and product maturity give a stage score S from 0 to 100.</p>
+    <p><b>2. Weights.</b> Five components are weighted by smooth functions of S, normalised to sum to one. Start-ups weigh innovation most; mature firms weigh operations and finance.</p>
+    <p><b>3. Metrics.</b> Each metric is mapped to 0–1 by an S-curve that equals 0.5 at a typical peer. Components take a weighted power mean (p = 0.5) and are pulled toward 50 in proportion to missing data.</p>
+    <p><b>4. Risk.</b> Severities are risk in excess of a typical peer. Within a dimension they combine geometrically. Across dimensions the survival multiplier is Π(1−R<sub>k</sub>)<sup>α<sub>k</sub></sup>; governance has α = 1, and any certain existential risk sets the score to zero.</p>
+    <p><b>5. Market.</b> A neutral market (all inputs 0.5) changes nothing; otherwise the score shifts in log-odds, so it can never leave (0, 100).</p>
+    <p><b>6. Uncertainty and explanation.</b> 2,000 seeded Monte Carlo draws use error sized by each input's provenance (audited, reported, estimated). Exact Shapley values attribute the score to components. Levers show which metric improvements matter most.</p>
+    <p><b>Public companies.</b> Each controversy has hazard h = credibility × probability × severity × exposure (decaying only once resolved) and raises its risk dimension. Separately, a reverse DCF finds the growth the price implies, and illustrative scenarios give an expected return and a break-even bear probability.</p>
+    <p><b>Bands.</b> ≥75 Exceptional · 60–75 Strong · 50–60 Sound · 40–50 Watch · 25–40 Weak · &lt;25 High risk. Fifty is a typical peer with no excess risk.</p>
+    <p class="warn">The default anchors are priors and have not been validated on outcome data. NFE is decision support, not a valuation, a share-price forecast or investment advice.</p>
+    <p class="credit">NFE 6.0 financial modelling tool by Yobie Benjamin and Greg Benjamin. Paper: Greg Benjamin, B.A. Economics, San José State University.</p>
+  </section>
+</main>
+<script defer src="app.js"></script>
+</body>
+</html>
