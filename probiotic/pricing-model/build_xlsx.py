@@ -40,8 +40,8 @@ def inp(c, v, fmt=None):
     if fmt: c.number_format = fmt
 
 
-def build(a, path, sim=None):
-    sim = sim or {}
+def build(a, path, sim=None, target="excel"):
+    sim = sim or {}; GS = target == "gsheets"; spark_cells = []
     NS, NO, NPL = len(a["staff"]), len(a["overhead"]), len(a["prelaunch"]); NFX = NS + NO
     R_FXT = R_FX + NFX                      # company-cost total row
     R_TM = R_FXT + 3; R_ST = R_TM + 1       # team table
@@ -627,6 +627,8 @@ def build(a, path, sim=None):
                     f"=IF(AND(B{r}=0,E{r}>=D{r}),{pos},0)", f"=IF(AND(B{r}=0,E{r}>=D{r}),{neg},0)",
                     f"=IF(AND(B{r}=0,E{r}<D{r}),{pos},0)", f"=IF(AND(B{r}=0,E{r}<D{r}),{neg},0)", f"=IF(B{r}=1,{pos},0)", f"=IF(B{r}=1,{neg},0)"]
             for c, v in enumerate(vals, 8): CD.cell(r, c, v).number_format = USD0
+            CD.cell(r, 16, f"=MAX(C{r},0)").number_format = USD0; CD.cell(r, 17, f"=MIN(C{r},0)").number_format = USD0
+        CD.cell(r0, 16, "Adds to profit"); CD.cell(r0, 17, "Takes from profit")
         return r0, r0 + len(items)
     g = lambda s, a_, b_=None: f"SUM('{s}'!B{a_}:B{b_})" if b_ else f"'{s}'!B{a_}"
     d = lambda a_, b_=None: f"={g('P&L', a_, b_)}-{g('Plan P&L', a_, b_)}"
@@ -644,7 +646,9 @@ def build(a, path, sim=None):
     S = SIM
     S["A1"] = "Probiotic candy: price and profit simulator"; S["A1"].font = Font(bold=True, size=20, color=TEAL)
     S["A2"] = ("Drag a slider and every number and chart updates. 'Plan' is what you typed on Inputs; 'Now' is the plan with the sliders applied. "
-               "To reset all sliders: copy column J and paste values into column I.")
+               "To reset all sliders: copy column J and paste values into column I.") if not GS else (
+               "Type a change into any blue 'Change' cell and every number and chart updates. 'Plan' is what you typed on Inputs; 'Now' is the plan with "
+               "your changes applied. Set a change back to 0 to return to the plan.")
     S["A2"].font = F_NOTE
     S["A3"] = ('="Now: at "&TEXT(\'Price curve\'!B5,"$0.00")&" for the "&LOWER(\'Price curve\'!B4)&", the company "&IF(now_pl_net>=0,"earns ","loses ")&TEXT(ABS(now_pl_net),"$#,##0")'
                '&IF(runrate=1," in a full year"," in year 1")&". Break-even price: "&IF(ISNUMBER(now_be_price),TEXT(now_be_price,"$0.00"),now_be_price)'
@@ -677,6 +681,10 @@ def build(a, path, sim=None):
     S.merge_cells("G6:H8"); S["G9"] = "Running total (now)"; S["G9"].font = F_H; S["G9"].fill = FILL_H; S.merge_cells("G9:H9"); S.merge_cells("G10:H11")
     for rr in range(6, 12): S.row_dimensions[rr].height = 24
     sparks = [("'Chart data'!B21:B32", "G6", "column"), ("'Chart data'!C21:C32", "G10", "line")]
+    if GS:
+        S["G6"] = f'=SPARKLINE(\'Chart data\'!B21:B32,{{"charttype","column";"color","#{GAIN}";"negcolor","#{LOSS}"}})'
+        S["G10"] = f'=SPARKLINE(\'Chart data\'!C21:C32,{{"charttype","line";"color","#{LOSS}";"linewidth",2}})'
+        spark_cells += ["G6", "G10"]
     hdr(S, 14, ["Choose", "", "", "", "", "", "", ""])
     for r, (l, v) in zip((15, 16, 17, 18), [("Sales route", a["routes"][a["route"]]["name"]), ("Show", "Year 1" if a["basis"] == "year1" else "Full year"),
                                             ("Pack for price charts (profit counts all packs)", a["skus"][a["focus_sku"]]["name"]), ("Dry carrier", a["media"][a["medium"]]["name"])]):
@@ -687,7 +695,8 @@ def build(a, path, sim=None):
     for rr, f in (("B15", "='Route plans'!$W$6:$W$9"), ("B16", '"Year 1,Full year"'), ("B17", f"=Inputs!$A${R_SKU}:$A${R_SKU + 2}"), ("B18", f"=Inputs!$A${R_MED}:$A${R_MED + NMED - 1}")):
         dv = DataValidation(type="list", formula1=f, allow_blank=False); S.add_data_validation(dv); dv.add(rr)
     LH = 20
-    hdr(S, LH, ["Lever", "Plan", "Slider", "", "", "", "Change", "Now", "Setting", "Neutral"])
+    hdr(S, LH, ["Lever", "Plan", "Slider", "", "", "", "Change", "Now", "Setting", "Neutral"] if not GS else
+        ["Lever", "Plan", "Where the change sits in its range", "", "", "", "Change (type here)", "Now", "Lowest", "Highest"])
     sliders = []; r = LH + 1
     for lv in SIM_LEVERS:
         if lv[0] == "G":
@@ -700,10 +709,19 @@ def build(a, path, sim=None):
         if key in LEVER_NOW:
             ref, fmt = LEVER_NOW[key]
             S.cell(r, 2, f"=Inputs!{ref}").number_format = fmt; S.cell(r, 8, f"='Live inputs'!{ref}").number_format = fmt; S.cell(r, 8).font = F_B
-        g = S.cell(r, 7, f"={mn}+I{r}*{st}"); g.number_format = SIM_FMT[kind]; g.font = Font(bold=True, color=TEAL)
         name(f"sim_{key}", "Simulator", f"$G${r}")
-        inp(S.cell(r, 9), pos, "0"); S.cell(r, 10, neutral).font = Font(color="8A9A98")
-        dv = DataValidation(type="whole", operator="between", formula1="0", formula2=str(npos)); S.add_data_validation(dv); dv.add(f"I{r}")
+        if GS:
+            val = round(mn + pos * st, 6)
+            inp(S.cell(r, 7), val, SIM_FMT[kind]); S.cell(r, 7).alignment = Alignment(horizontal="center")
+            for c_, v_ in ((9, mn), (10, mx)): S.cell(r, c_, v_).number_format = SIM_FMT[kind]; S.cell(r, c_).font = Font(color="8A9A98")
+            dv = DataValidation(type="decimal", operator="between", formula1=str(mn), formula2=str(mx), showErrorMessage=True,
+                                errorTitle="Out of range", error=f"Enter a value between {mn} and {mx}."); S.add_data_validation(dv); dv.add(f"G{r}")
+            S.merge_cells(start_row=r, start_column=3, end_row=r, end_column=6)
+            S.cell(r, 3, f'=SPARKLINE(G{r}-I{r},{{"charttype","bar";"max",J{r}-I{r};"color1","#{TEAL}"}})'); spark_cells.append(f"C{r}")
+        else:
+            g = S.cell(r, 7, f"={mn}+I{r}*{st}"); g.number_format = SIM_FMT[kind]; g.font = Font(bold=True, color=TEAL)
+            inp(S.cell(r, 9), pos, "0"); S.cell(r, 10, neutral).font = Font(color="8A9A98")
+            dv = DataValidation(type="whole", operator="between", formula1="0", formula2=str(npos)); S.add_data_validation(dv); dv.add(f"I{r}")
         sliders.append(dict(row=r, max=npos, val=pos, link=f"$I${r}")); r += 1
     LEV_END = r - 1
     HM0 = LEV_END + 3
@@ -804,6 +822,12 @@ def build(a, path, sim=None):
         col_y[col] = tops[r] + h_cm * 28.35 + GAP
 
     def waterfall_chart(rng, title):
+        if GS:  # Google Sheets drops invisible stacked bases, so draw each step as a signed bar instead
+            r0, r1 = rng; ch = BarChart(); ch.type = "bar"; ch.grouping = "clustered"; ch.overlap = 100; ch.gapWidth = 45; ch.title = title
+            ch.add_data(Reference(CD, min_col=16, max_col=17, min_row=r0, max_row=r1), titles_from_data=True)
+            ch.set_categories(Reference(CD, min_col=1, min_row=r0 + 1, max_row=r1)); ch.x_axis.scaling.orientation = "maxMin"; ch.x_axis.tickLblPos = "low"
+            style(ch, [GAIN, LOSS]); polish(ch); ch.y_axis.number_format = AXK
+            return ch
         r0, r1 = rng; ch = BarChart(); ch.type = "bar"; ch.grouping = "stacked"; ch.overlap = 100; ch.gapWidth = 45; ch.title = title
         ch.add_data(Reference(CD, min_col=8, max_col=15, min_row=r0, max_row=r1), titles_from_data=True)
         ch.set_categories(Reference(CD, min_col=1, min_row=r0 + 1, max_row=r1)); ch.x_axis.scaling.orientation = "maxMin"; ch.x_axis.tickLblPos = "low"
@@ -880,15 +904,39 @@ def build(a, path, sim=None):
     for t in ("Plan Pack cost", "Plan Unit economics", "Plan P&L"): wb[t].sheet_properties.tabColor = "D9D9D9"
     wb["Simulator"].sheet_properties.tabColor = GOLD; wb["Pack scenarios"].sheet_properties.tabColor = GOLD
     wb["Inputs"].sheet_properties.tabColor = "0B4FB3"; wb["Route plans"].sheet_properties.tabColor = "0B4FB3"
-    S["A4"] = '=IF(IFERROR(INFO("recalc"),"Automatic")="Manual","⚠ Excel is set to MANUAL calculation, so numbers will not update. Fix: Formulas > Calculation Options > Automatic (or press F9).","")'
-    S["A4"].font = Font(bold=True, color=LOSS, size=12)
+    if not GS: S["A4"] = '=IF(IFERROR(INFO("recalc"),"Automatic")="Manual","⚠ Excel is set to MANUAL calculation, so numbers will not update. Fix: Formulas > Calculation Options > Automatic (or press F9).","")'
+    if not GS: S["A4"].font = Font(bold=True, color=LOSS, size=12)
+    if GS: gs_text(wb)
     finish_charts(wb)
     inline_names(wb)
     wb.calculation.fullCalcOnLoad = True; wb.calculation.calcMode = "auto"; wb.calculation.fullPrecision = True
     wb.save(path)
-    add_scrollbars(path, sliders)
-    add_sparklines(path, sparks)
-    return dict(R_PT=now["R_PT"], R_NET=now["R_NET"], CB=now["CB"], MH=now["MH"], L0=L0, L1=L1, sliders=sliders, HM0=HM0, P0=P0, sc_rows=sc_rows, BR=BR, PW=PW, PV0=PV0)
+    if not GS:
+        add_scrollbars(path, sliders)
+        add_sparklines(path, sparks)
+    return dict(spark_cells=spark_cells, R_PT=now["R_PT"], R_NET=now["R_NET"], CB=now["CB"], MH=now["MH"], L0=L0, L1=L1, sliders=sliders, HM0=HM0, P0=P0, sc_rows=sc_rows, BR=BR, PW=PW, PV0=PV0)
+
+
+GS_TEXT = [("5. Reset sliders: copy Simulator column J (Neutral) and paste values into column I. You can also type a slider setting into column I.",
+            "5. Reset: set every blue 'Change' cell on the Simulator back to 0."),
+           ("1. Simulator sheet: drag any slider.", "1. Simulator sheet: type a change into any blue 'Change' cell."),
+           ("slider changes", "changes"), ("the Simulator's sliders", "the Simulator's changes"), ("Simulator sliders", "Simulator changes"),
+           ("the sliders", "your changes"), ("sliders", "changes"), ("slider", "change")]
+
+
+def gs_text(wb):
+    """Google Sheets has no form-control sliders: reword the instructions for typed-in changes."""
+    def fix(t):
+        for o, n in GS_TEXT: t = t.replace(o, n)
+        return t
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str): c.value = fix(c.value)
+        for ch in ws._charts:
+            if ch.title is not None and ch.title.tx is not None and ch.title.tx.rich is not None:
+                for para in ch.title.tx.rich.p:
+                    for run in (para.r or []): run.t = fix(run.t)
 
 
 from openpyxl.chart.text import RichText

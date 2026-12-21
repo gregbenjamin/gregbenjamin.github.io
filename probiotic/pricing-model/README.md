@@ -6,7 +6,8 @@ One command rebuilds everything and checks it:
 
 What it does:
 1. Builds `dist/Probiotic_Candy_Pricing_Model.xlsx` from `assumptions.json`. The workbook has live formulas, sliders, charts and sparklines.
-2. Recalculates the workbook in LibreOffice and checks the key numbers against `engine.py` across several slider scenarios:
+   It also builds `dist/Probiotic_Candy_Pricing_Model_GoogleSheets.xlsx`, the same model for Google Sheets. In that version you type changes into blue cells instead of dragging sliders, and in-cell bars show where each change sits in its range.
+2. Recalculates both workbooks in LibreOffice and checks the key numbers against `engine.py` across several slider scenarios:
    - P&L and month-by-month results
    - price curve and break-even
    - levers and heatmap

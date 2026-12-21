@@ -43,6 +43,8 @@ SCENARIOS.append(("aisle, compressed gum, 2-week plain pouch, 30-day airtight bo
 
 xlsx_out = os.path.join(DIST, "Probiotic_Candy_Pricing_Model.xlsx")
 meta = build_xlsx.build(A0, xlsx_out)
+gs_out = os.path.join(DIST, "Probiotic_Candy_Pricing_Model_GoogleSheets.xlsx")
+build_xlsx.build(A0, gs_out, target="gsheets")
 z = zipfile.ZipFile(xlsx_out); names = z.namelist()
 n_ctrl = sum(1 for n in names if n.startswith("xl/ctrlProps/"))
 import xml.dom.minidom as md
@@ -56,14 +58,15 @@ if not soffice:
     print("[2] LibreOffice not found: skipped formula recalculation check")
 else:
     import openpyxl
-    for label, over, sim in SCENARIOS:
+    RUNS = [(l, o, sm, "excel") for l, o, sm in SCENARIOS] + [("Google Sheets: " + l, o, sm, "gsheets") for l, o, sm in SCENARIOS[:2]]
+    for label, over, sim, target in RUNS:
         a = copy.deepcopy(A0); a.update(over); sim = quant(sim); live = E.apply_sim(a, sim)
-        tmp = tempfile.mkdtemp(); src = os.path.join(tmp, "m.xlsx"); m = build_xlsx.build(a, src, sim)
+        tmp = tempfile.mkdtemp(); src = os.path.join(tmp, "m.xlsx"); m = build_xlsx.build(a, src, sim, target=target)
         out = os.path.join(tmp, "calc"); os.makedirs(out)
         subprocess.run([soffice, "--headless", "--calc", "--convert-to", "xlsx", "--outdir", out, src], capture_output=True, timeout=300)
         wb = openpyxl.load_workbook(os.path.join(out, "m.xlsx"), data_only=True)
         errs = [f"{ws.title}!{c.coordinate}" for ws in wb for row in ws.iter_rows() for c in row if isinstance(c.value, str) and c.value.startswith(("#", "Err:"))
-                and not (ws.title == "Chart data" and c.value == "#N/A")]
+                and not (ws.title == "Chart data" and c.value == "#N/A") and not (ws.title == "Simulator" and c.coordinate in m["spark_cells"])]
         if errs: fails.append(f"[{label}] formula errors: {errs[:8]}")
         for tag, sheet, aa in (("plan", "Plan P&L", a), ("now", "P&L", live)):
             r = E.compute(aa); P = r["pl"]; pl = wb[sheet]
@@ -106,7 +109,7 @@ P = E.compute(A0)["pl"]; be = E.breakeven_price(A0, A0["focus_sku"]); be = f"${b
 print(f"\nPlan — {A0['routes'][A0['route']]['name']}: net profit {P['netprofit']:,.0f}, cash needed {P['cash_need']:,.0f}, break-even price of the chosen pack {be}")
 if fails:
     print(f"\nFAILED: {len(fails)} checks"); [print("  " + f) for f in fails[:40]]; sys.exit(1)
-print("ALL CHECKS PASSED"); print(f"Workbook: {xlsx_out}")
+print("ALL CHECKS PASSED"); print(f"Workbook: {xlsx_out}"); print(f"Google Sheets version: {gs_out}")
 
 # ---------------- deck numbers come from the same engine ----------------
 def deck_data(a):
