@@ -13,7 +13,7 @@ What it does:
    - routes
    - pack scenarios and waterfalls
    - working capital and cash needed to launch
-3. Writes `dist/deck_data.json` and rebuilds `dist/Probiotic_Category_Exploration.pptx`. This step needs Node.js and pptxgenjs. Every number in the deck comes from the same engine.
+3. Writes `dist/deck_data.json` and rebuilds `dist/Probiotic_Category_Exploration.pptx`. This step needs Node.js and pptxgenjs. To apply the deck's theme colors, set `PPTX_APPLY_THEME` to the path of an `apply_theme.js` script; without it the deck uses PowerPoint's default theme colors. Every number in the deck comes from the same engine.
 
 What the model covers:
 
