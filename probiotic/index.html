@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probiotic oral-care candy: pricing model and category study</title>
+<style>
+  :root { --teal:#073E3B; --gold:#FFB727; --paper:#F7F4EB; --ink:#17251F; --muted:#5B6B69; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:48px 24px 64px; }
+  h1 { font-family:Georgia, serif; color:var(--teal); font-size:34px; line-height:1.2; margin:0 0 8px; }
+  h2 { font-family:Georgia, serif; color:var(--teal); font-size:22px; margin:40px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  a.card { display:block; background:#fff; border:1px solid #E3E8E6; border-radius:10px; padding:20px; text-decoration:none; color:var(--ink); }
+  a.card:hover { border-color:var(--teal); }
+  .card b { display:block; color:var(--teal); font-size:17px; margin-bottom:6px; }
+  .card span { color:var(--muted); font-size:14px; }
+  ul { padding-left:20px; } li { margin:4px 0; }
+  code { background:#fff; border:1px solid #E3E8E6; border-radius:4px; padding:1px 5px; font-size:14px; }
+  footer { margin-top:48px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Probiotic oral-care candy</h1>
+  <p class="sub">Pricing model, profit simulator and category study for a dry-carrier probiotic sold under the brands Mintain, Peel Fresh and Breath Kick.</p>
+
+  <div class="cards">
+    <a class="card" href="Probiotic_Candy_Pricing_Model.xlsx"><b>Pricing model (Excel)</b><span>Simulator with sliders, dashboard, carrier and pack scenarios, P&amp;L and cash needed to launch.</span></a>
+    <a class="card" href="Probiotic_Category_Exploration.pptx"><b>Category study (PowerPoint)</b><span>18 slides on where the probiotic plays best: checkout, oral-care aisle, online, dental.</span></a>
+    <a class="card" href="https://github.com/gregbenjamin/gregbenjamin.github.io/tree/main/probiotic/pricing-model"><b>Source code</b><span>One command rebuilds both files from <code>assumptions.json</code> and checks every number.</span></a>
+  </div>
+
+  <h2>What the model covers</h2>
+  <ul>
+    <li><b>Packs:</b> daily, 2-week and 30-day. <b>Formats:</b> each piece sealed or an airtight bottle with desiccant (both fresh for 30 days once opened), or a plain pouch (14 days).</li>
+    <li><b>Dry carriers:</b> sugar-free hard candy with the probiotic coated on after cooking, a pressed xylitol lozenge, and compressed chewing gum (both pressed with no heat).</li>
+    <li><b>Probiotic:</b> made in-house at 3–7 cents a piece.</li>
+    <li><b>Sales routes:</b> checkout impulse, oral-care aisle, online, and a hybrid adding dental offices.</li>
+    <li><b>Company costs:</b> a lean 5-person San Francisco team, fully loaded, plus overhead (office, insurance, software, legal, travel).</li>
+    <li><b>Cash needed to launch:</b> deepest operating loss + working capital + pre-launch costs + a 3-month cushion.</li>
+  </ul>
+
+  <h2>Rebuild</h2>
+  <p>In <code>pricing-model/</code>, run <code>python3 build.py</code>. It needs Python 3 with openpyxl, LibreOffice for the recalculation check, and Node.js with pptxgenjs for the deck.</p>
+  <p>Carrier, packaging, overhead and pre-launch costs are estimates; replace them with quotes in <code>assumptions.json</code>.</p>
+
+  <footer>Excel's sliders work in desktop Excel; other spreadsheet apps show the formulas without the sliders.</footer>
+</main>
+</body>
+</html>
